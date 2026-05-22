@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>my little diary</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #d8c7b3;
+      font-family: 'Special Elite', cursive;
+      overflow-x: hidden;
+      color: #3e2c23;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1519682577862-22b62b24e493?q=80&w=2070&auto=format&fit=crop');
+      background-size: cover;
+      opacity: 0.08;
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    .overlay-paper {
+      position: fixed;
+      inset: 0;
+      background: rgba(255,248,240,0.65);
+      z-index: -1;
+    }
+
+    #password-screen {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .envelope {
+      background: #f8f1e7;
+      width: 100%;
+      max-width: 500px;
+      padding: 40px 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      transform: rotate(-1deg);
+      border: 2px dashed #8d6e63;
+      position: relative;
+    }
+
+    .tape {
+      width: 90px;
+      height: 25px;
+      background: rgba(255,255,255,0.5);
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-5deg);
+      backdrop-filter: blur(2px);
+    }
+
+    h1 {
+      font-family: 'Caveat', cursive;
+      font-size: 3rem;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 0.95rem;
+      opacity: 0.8;
+      line-height: 1.6;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      background: #fffaf3;
+      border-radius: 12px;
+      font-family: 'Special Elite', cursive;
+      margin-bottom: 15px;
+      font-size: 1rem;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: #7b5e57;
+      color: white;
+      font-family: 'Special Elite', cursive;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 1rem;
+    }
+
+    button:hover {
+      background: #5f463f;
+      transform: scale(1.02);
+    }
+
+    #error {
+      color: #8b0000;
+      text-align: center;
+      margin-top: 12px;
+      display: none;
+      font-size: 0.9rem;
+    }
+
+    #diary {
+      display: none;
+      padding: 40px 20px 100px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 60px;
+      position: relative;
+    }
+
+    .header h2 {
+      font-family: 'Caveat', cursive;
+      font-size: 4rem;
+      transform: rotate(-2deg);
+    }
+
+    .header p {
+      margin-top: 10px;
+      opacity: 0.8;
+    }
+
+    .scrap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 35px;
+    }
+
+    .paper {
+      background: #fff8ef;
+      padding: 22px;
+      border-radius: 10px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      position: relative;
+      transition: 0.3s;
+    }
+
+    .paper:hover {
+      transform: translateY(-6px) rotate(1deg);
+    }
+
+    .paper:nth-child(even) {
+      transform: rotate(-2deg);
+    }
+
+    .paper:nth-child(odd) {
+      transform: rotate(2deg);
+    }
+
+    .paper img {
+      width: 100%;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      filter: sepia(18%);
+    }
+
+    .date {
+      font-size: 0.8rem;
+      opacity: 0.6;
+      margin-bottom: 12px;
+    }
+
+    .entry-title {
+      font-family: 'Caveat', cursive;
+      font-size: 2rem;
+      margin-bottom: 12px;
+    }
+
+    .entry-text {
+      line-height: 1.8;
+      font-size: 0.95rem;
+    }
+
+    .sticker {
+      position: absolute;
+      font-size: 1.7rem;
+    }
+
+    .s1 {
+      top: 10px;
+      right: 15px;
+    }
+
+    .s2 {
+      bottom: 10px;
+      left: 12px;
+    }
+
+    .music-player {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(255,248,240,0.9);
+      padding: 15px;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+    }
+
+    .secret-note {
+      margin-top: 70px;
+      text-align: center;
+      background: rgba(255,255,255,0.45);
+      padding: 30px;
+      border-radius: 20px;
+      border: 2px dashed #9c7c68;
+    }
+
+    .secret-note h3 {
+      font-family: 'Caveat', cursive;
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .hidden-page {
+      display: none;
+      margin-top: 25px;
+      background: #fff8ef;
+      padding: 25px;
+      border-radius: 15px;
+      line-height: 1.8;
+    }
+
+    .reveal-btn {
+      margin-top: 15px;
+      max-width: 260px;
+    }
+
+    @media (max-width: 768px) {
+      .header h2 {
+        font-size: 3rem;
+      }
+
+      h1 {
+        font-size: 2.5rem;
+      }
+
+      .music-player {
+        left: 15px;
+        right: 15px;
+        bottom: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="overlay-paper"></div>
+
+<section id="password-screen">
+  <div class="envelope">
+    <div class="tape"></div>
+
+    <h1>my little diary</h1>
+
+    <p class="subtitle">
+      some memories are meant to stay hidden.<br>
+      enter the password to continue.
+    </p>
+
+    <input type="password" id="password" placeholder="type the secret word here...">
+
+    <button onclick="checkPassword()">open the diary</button>
+
+    <p id="error">wrong password. maybe try again?</p>
+  </div>
+</section>
+
+<section id="diary">
+
+  <div class="header">
+    <h2>things i never want to forget</h2>
+    <p>
+      tiny moments pressed between pages.
+    </p>
+  </div>
+
+  <div class="scrap-grid">
+
+    <div class="paper">
+      <div class="sticker s1">🎞️</div>
+      <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=1974&auto=format&fit=crop" alt="memory">
+      <p class="date">march 14, 2026</p>
+      <h3 class="entry-title">your laugh</h3>
+      <p class="entry-text">
+        i still think your laugh is my favorite sound ever invented.
+        even on the most ordinary days, you somehow make everything feel warm.
+      </p>
+    </div>
+
+    <div class="paper">
+      <div class="sticker s2">☕</div>
+      <img src="https://images.unsplash.com/photo-1511988617509-a57c8a288659?q=80&w=1974&auto=format&fit=crop" alt="cafe">
+      <p class="date">february 2, 2026</p>
+      <h3 class="entry-title">slow afternoons</h3>
+      <p class="entry-text">
+        i think i love the quiet parts the most.
+        coffee getting cold while we talk about random things.
+        the kind of peace i never knew i needed.
+      </p>
+    </div>
+
+    <div class="paper">
+      <div class="sticker s1">📷</div>
+      <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=1974&auto=format&fit=crop" alt="sunset">
+      <p class="date">january 8, 2026</p>
+      <h3 class="entry-title">sunset collection</h3>
+      <p class="entry-text">
+        maybe that's why i keep taking photos of sunsets.
+        they remind me of the way you make endings feel soft instead of sad.
+      </p>
+    </div>
+
+    <div class="paper">
+      <div class="sticker s2">🌷</div>
+      <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?q=80&w=1974&auto=format&fit=crop" alt="flowers">
+      <p class="date">april 21, 2026</p>
+      <h3 class="entry-title">tiny things</h3>
+      <p class="entry-text">
+        the way you wait for me. the way you remember small details.
+        the way you look for me in crowded places.
+        i notice all of it.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="secret-note">
+    <h3>hidden page</h3>
+    <p>
+      only open this when you miss me too much.
+    </p>
+
+    <button class="reveal-btn" onclick="revealSecret()">
+      reveal hidden letter
+    </button>
+
+    <div class="hidden-page" id="hiddenPage">
+      if life ever becomes too loud,
+      i hope you remember that somewhere in this universe,
+      there existed a person who loved your existence gently,
+      completely,
+      and without asking you to become anything else.
+    </div>
+  </div>
+
+</section>
+
+<div class="music-player">
+  <p style="margin-bottom:10px; font-size:0.9rem;">
+    background music ♫
+  </p>
+
+  <audio controls autoplay loop>
+    <source src="https://files.catbox.moe/2bg5bm.mp3" type="audio/mpeg">
+  </audio>
+</div>
+
+<script>
+  const correctPassword = "schadenfreude";
+
+  function checkPassword() {
+    const input = document.getElementById("password").value;
+
+    if(input === correctPassword) {
+      document.getElementById("password-screen").style.display = "none";
+      document.getElementById("diary").style.display = "block";
+    }
+
+    else {
+      document.getElementById("error").style.display = "block";
+    }
+  }
+
+  function revealSecret() {
+    const page = document.getElementById("hiddenPage");
+
+    if(page.style.display === "block") {
+      page.style.display = "none";
+    }
+
+    else {
+      page.style.display = "block";
+    }
+  }
+</script>
+
+</body>
+</html>
